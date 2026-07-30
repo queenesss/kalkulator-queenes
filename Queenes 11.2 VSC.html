@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Sederhana</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #e1ecfd;
+            margin: 0;
+        }
+
+        .kalkulator {
+            background-color: #fce2e2;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.1);
+            width: 320px;
+        }
+
+        /* Container Layar (untuk menampung proses dan hasil hitung) */
+        .layar-container {
+            background-color: #252525;
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: right;
+            min-height: 60px;
+        }
+
+        #proses {
+            color: #a5a5a5;
+            font-size: 0.9rem;
+            margin: 0;
+            height: 20px;
+            overflow: hidden;
+        }
+
+        #hasil {
+            color: #ffffff;
+            font-size: 1.8rem;
+            margin: 0;
+            font-weight: bold;
+            word-wrap: break-word;
+        }
+
+        /* Grid 4 Kolom untuk Tombol */
+        .tombol-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 15px 0;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background-color: #ffffff;
+            color: #000000;
+            transition: background 0.2s, transform 0.1s;
+            font-weight: 500;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Warna Tombol Spesifik */
+        button.operator {
+            background-color: #ff9f0a;
+            color: white;
+        }
+
+        button.operator:hover {
+            background-color: #e08b07;
+        }
+
+        button.hapus {
+            background-color: #ff3b30;
+            color: white;
+        }
+
+        button.hapus:hover {
+            background-color: #d63025;
+        }
+
+        button.fungsi-tambahan {
+            background-color: #a5a5a5;
+            color: white;
+        }
+
+        /* Tombol Sama Dengan di Ujung Kiri Bawah */
+        button.samadengan {
+            background-color: #34c759;
+            color: white;
+        }
+
+        button.samadengan:hover {
+            background-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kalkulator">
+        <div class="layar-container">
+            <p id="proses"></p>
+            <p id="hasil">0</p>
+        </div>
+        
+        <div class="tombol-container">
+            <button class="hapus" onclick="bersihkanLayar()">C</button>
+            <button class="operator" onclick="ambilNilai('/')">:</button>
+            <button class="operator" onclick="ambilNilai('*')">x</button>
+            <button class="fungsi-tambahan" onclick="hapusSatuKarakter()">⌫</button>
+            
+            <button onclick="ambilNilai('7')">7</button>
+            <button onclick="ambilNilai('8')">8</button>
+            <button onclick="ambilNilai('9')">9</button>
+            <button class="operator" onclick="ambilNilai('-')">-</button>
+            
+            <button onclick="ambilNilai('4')">4</button>
+            <button onclick="ambilNilai('5')">5</button>
+            <button onclick="ambilNilai('6')">6</button>
+            <button class="operator" onclick="ambilNilai('+')">+</button>
+            
+            <button onclick="ambilNilai('1')">1</button>
+            <button onclick="ambilNilai('2')">2</button>
+            <button onclick="ambilNilai('3')">3</button>
+            <button onclick="ambilNilai('.')">.</button>
+            
+            <button class="samadengan" onclick="hitungHasil()">=</button>
+            <button onclick="ambilNilai('0')">0</button>
+            <button onclick="hitungPersen()">%</button>
+            <button onclick="ubahPlusMinus()">±</button>
+        </div>
+    </div>
+
+    <script>
+        const layarProses = document.getElementById('proses');
+        const layarHasil = document.getElementById('hasil');
+        let statusSelesaiHitung = false;
+
+        function ambilNilai(input) {
+            // Jika baru saja menekan '=' lalu menekan angka baru, reset layar
+            if (statusSelesaiHitung && !isNaN(input)) {
+                layarHasil.innerText = input;
+                statusSelesaiHitung = false;
+            } else {
+                if (layarHasil.innerText === '0' && !isNaN(input)) {
+                    layarHasil.innerText = input;
+                } else {
+                    layarHasil.innerText += input;
+                }
+                statusSelesaiHitung = false;
+            }
+        }
+
+        function bersihkanLayar() {
+            layarProses.innerText = '';
+            layarHasil.innerText = '0';
+        }
+
+        function hapusSatuKarakter() {
+            let teksSekarang = layarHasil.innerText;
+            if (teksSekarang.length > 1) {
+                layarHasil.innerText = teksSekarang.slice(0, -1);
+            } else {
+                layarHasil.innerText = '0';
+            }
+        }
+
+        function hitungHasil() {
+            try {
+                let ekspresi = layarHasil.innerText;
+                layarProses.innerText = ekspresi + ' =';
+                
+                // Eksekusi perhitungan matematika
+                let kalkulasi = eval(ekspresi);
+                layarHasil.innerText = kalkulasi;
+                statusSelesaiHitung = true;
+            } catch (error) {
+                layarHasil.innerText = 'Error';
+            }
+        }
+
+        function hitungPersen() {
+            let nilaiSekarang = parseFloat(layarHasil.innerText);
+            if (!isNaN(nilaiSekarang)) {
+                layarHasil.innerText = nilaiSekarang / 100;
+            }
+        }
+
+        function ubahPlusMinus() {
+            let nilaiSekarang = parseFloat(layarHasil.innerText);
+            if (!isNaN(nilaiSekarang)) {
+                layarHasil.innerText = nilaiSekarang * -1;
+            }
+        }
+    </script>
+
+</body>
+</html>
